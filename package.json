@@ -1,0 +1,68 @@
+{
+  "name": "cartografo-arcano",
+  "productName": "Cartógrafo Arcano",
+  "version": "1.0.1",
+  "description": "Editor de mapas de RPG no estilo Dungeondraft, com IA integrada",
+  "main": "electron/main.js",
+  "author": "Guilherme",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "dist": "node build.mjs --min && electron-builder --win portable --x64 --publish never && node build/make-installer.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "polygon-clipping": "^0.15.7",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "br.com.guilherme.cartografoarcano",
+    "productName": "Cartógrafo Arcano",
+    "copyright": "© 2026 Guilherme",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "app/**/*",
+      "electron/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "asar": true,
+    "afterPack": "./afterPack.js",
+    "fileAssociations": [
+      {
+        "ext": "cartografo",
+        "name": "Mapa do Cartógrafo Arcano",
+        "description": "Mapa do Cartógrafo Arcano",
+        "icon": "build/icon.ico",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Cartografo-Arcano-Portatil-${version}.${ext}"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/guilhermelive000-sketch/cartografo-arcano.git"
+  },
+  "homepage": "https://github.com/guilhermelive000-sketch/cartografo-arcano"
+}

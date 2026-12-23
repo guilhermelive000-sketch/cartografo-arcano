@@ -1,0 +1,84 @@
+# Publica uma versão nova do Cartógrafo Arcano.
+#
+# Dispara quando:
+#  - chega um commit no main com uma versão nova no package.json
+#    (se a release vX.Y.Z já existir, não faz nada);
+#  - uma tag vX.Y.Z é enviada;
+#  - alguém clica em "Run workflow" na aba Actions.
+#
+# Gera o instalador e a versão portátil para Windows e publica a release.
+# Os apps instalados procuram a última release e se atualizam sozinhos.
+name: Publicar versão
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descobrir a versão
+        id: v
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" >/dev/null 2>&1 && [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_REF_TYPE}" = "branch" ]; then
+            echo "A release ${TAG} já existe — nada a publicar."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.v.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        if: steps.v.outputs.skip != 'true'
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: npm ci
+
+      - name: Compilar o app
+        if: steps.v.outputs.skip != 'true'
+        run: node build.mjs --min
+
+      - name: Empacotar para Windows (versão portátil)
+        if: steps.v.outputs.skip != 'true'
+        run: npx electron-builder --win portable --x64 --publish never
+
+      - name: Gerar o instalador
+        if: steps.v.outputs.skip != 'true'
+        run: node build/make-installer.mjs
+
+      - name: Publicar a release
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          VERSION="${{ steps.v.outputs.version }}"
+          TAG="${{ steps.v.outputs.tag }}"
+          SETUP="release/Cartografo-Arcano-Setup-${VERSION}.exe"
+          PORT="release/Cartografo-Arcano-Portatil-${VERSION}.exe"
+          ls -la "$SETUP" "$PORT"
+          NOTES=$(awk -v v="## ${VERSION}" '/^## / {p = ($0 == v || index($0, v " ") == 1); next} p' CHANGELOG.md)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$SETUP" "$PORT" --clobber
+          else
+            gh release create "$TAG" "$SETUP" "$PORT" \
+              --target "$GITHUB_SHA" --title "Cartógrafo Arcano ${VERSION}" --notes "${NOTES:-Nova versão.}" --latest
+          fi

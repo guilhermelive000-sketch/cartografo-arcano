@@ -1,0 +1,51 @@
+CARTÓGRAFO ARCANO — editor de mapas de RPG com IA
+==================================================
+
+INSTALAR
+1. Rode o "Cartografo-Arcano-Setup-<versão>.exe".
+2. Se aparecer "O Windows protegeu o computador" (SmartScreen), clique em
+   "Mais informações" → "Executar assim mesmo". Isso acontece só porque o app
+   não tem assinatura digital paga.
+3. Não precisa de administrador. Cria atalho na Área de Trabalho e no Menu
+   Iniciar, e os arquivos .cartografo passam a abrir direto no app.
+   Para desinstalar: Configurações → Aplicativos → Cartógrafo Arcano.
+   Seus mapas e configurações não são apagados.
+
+Versão portátil: é só rodar o "Cartografo-Arcano-Portatil-<versão>.exe", sem instalar
+(dá para levar no pendrive).
+
+O app se atualiza sozinho quando sai versão nova (Ajuda → Verificar atualizações).
+Downloads e novidades: https://github.com/guilhermelive000-sketch/cartografo-arcano/releases
+
+CONFIGURAR A IA (uma vez só)
+Menu IA → "Configurar IA (provedor e chave)". Opções:
+- Claude (recomendado): crie a chave em console.anthropic.com → API Keys
+  (precisa colocar créditos). Modelo padrão: claude-sonnet-5-6.
+  Um mapa completo custa poucos centavos de dólar.
+- Gemini (tem cota grátis): crie a chave em aistudio.google.com/apikey.
+- Ollama (grátis e offline, roda no seu PC): instale o Ollama e baixe um
+  modelo (ex.: ollama pull qwen3).
+A chave fica guardada criptografada no seu PC. Clique em "Testar" antes de salvar.
+
+COMO USAR A IA
+- "✦ Gerar mapa com IA" (menu IA ou ao criar mapa novo): descreva o lugar
+  (ex.: "cripta de um culto com 6 salas, armadilhas e um altar profano")
+  e a IA monta salas, portas, móveis, luzes, textos e notas do mestre.
+- Painel "✦ IA" (Ctrl+K): peça mudanças no mapa aberto, em português.
+  Ex.: "coloque um altar com velas na sala do fundo", "espalhe árvores ao
+  redor da vila". Tudo que a IA faz pode ser desfeito com Ctrl+Z.
+
+LEVAR PARA O FOUNDRY
+Arquivo → Exportar → formato "Foundry / VTT (.dd2vtt)", 100 px por célula.
+No Foundry, instale o módulo "Universal Battlemap Importer" e importe o
+arquivo: imagem, paredes, portas e luzes já vêm prontas.
+
+ATALHOS (iguais ao Dungeondraft)
+X seleção · B construção · W parede · D portas/janelas · C caverna
+P padrão · U telhado · T terreno · Q água · H caminho · O objetos
+E espalhar · L luz · Y texto · N nota do mestre · I imagem de referência
+Espaço ou botão do meio: mover a tela · Roda: zoom · [ ] tamanho do pincel
+G grade · S encaixe · PgUp/PgDn andares · Ctrl+Z/Ctrl+Y desfazer/refazer
+Objetos: roda gira · Z+roda gira devagar · Alt+roda escala
+         Shift+roda troca variação · segurar A espelha · botão direito gira 90°
+Lista completa: menu Ajuda → Atalhos do teclado (F1).
